@@ -8,14 +8,14 @@
 >**Printed**
 >
 >```spwn
->(self, map: ((_) -> @bool | @pattern) = (a) { /* ... */ }) { /* ... */ }
+>(self, cb: (_ -> @bool) | @pattern | @type_indicator = (a) => @bool(a)) -> @bool { /* ... */ }
 >```
 >
 >**Type:** `@macro`
 >
 >**Description:**
 >
->_Determines whether all the members of an array satisfy the specified callback._
+>_Returns true if every element matches the pattern or type, or if the callback returns true for every element._
 >
 >**Example:**
 >
@@ -24,6 +24,8 @@
 >$.assert(arr.all())
 >arr2 = [1, 2, 3, 1, 4, 7]
 >$.assert(arr2.all(el => el > 0)) // checks if the array contains only positive elements
+>$.assert(arr2.all(>0))
+>$.assert(arr2.all(@number))
 >```
 >
 >
@@ -34,7 +36,7 @@
 >
 >| # | name | type | default value | description |
 >| - | ---- | ---- | ------------- | ----------- |
->| 1 | `map` | a `@macro` that returns `@bool` and takes any as an argument or `@pattern` | `(a) { /* ... */ }` | |
+>| 1 | `cb` | `@macro`, `@pattern` or `@type_indicator` | `(a) => @bool(a)` | A callback takes one element and returns a boolean. |
 >
 
 ### any
@@ -42,14 +44,14 @@
 >**Printed**
 >
 >```spwn
->(self, map: ((_) -> @bool | @pattern) = (a) { /* ... */ }) { /* ... */ }
+>(self, cb: (_ -> @bool) | @pattern | @type_indicator = (a) => @bool(a)) -> @bool { /* ... */ }
 >```
 >
 >**Type:** `@macro`
 >
 >**Description:**
 >
->_Determines whether the specified callback function returns true for any element of an array._
+>_Returns true if at least one element matches the pattern or type, or if the callback returns true for at least one element._
 >
 >**Example:**
 >
@@ -58,6 +60,8 @@
 >$.assert(arr.any())
 >arr2 = [1, 2, 3, 1, 4, -1, 7]
 >$.assert(arr2.any(el => el < 0)) // checks if the array contains any negative elements
+>$.assert(arr2.any(<0))
+>$.assert(!arr2.any(@string))
 >```
 >
 >
@@ -68,7 +72,7 @@
 >
 >| # | name | type | default value | description |
 >| - | ---- | ---- | ------------- | ----------- |
->| 1 | `map` | a `@macro` that returns `@bool` and takes any as an argument or `@pattern` | `(a) { /* ... */ }` | |
+>| 1 | `cb` | `@macro`, `@pattern` or `@type_indicator` | `(a) => @bool(a)` | A callback takes one element and returns a boolean. |
 >
 
 ### average
@@ -234,20 +238,23 @@
 >**Printed**
 >
 >```spwn
->(self, cb: ((_) -> @bool | @pattern), in_place: @bool = false) { /* ... */ }
+>(self, cb: @macro | @pattern | @type_indicator) -> @array | @NULL { /* ... */ }
 >```
 >
 >**Type:** `@macro`
 >
 >**Description:**
 >
->_Returns the elements of an array that meet the condition specified in the callback function._
+>_Returns a new array containing the elements that match a pattern or type, or for which a callback returns true._
 >
 >**Example:**
 >
 >```spwn
 >arr = [1, 2, 3, 4, 5]
 >$.assert(arr.filter(el => el > 3) == [4, 5])
+>$.assert(arr.filter(>3) == [4, 5])
+>$.assert(arr.filter((_, i) => i < 2) == [1, 2])
+>$.assert([1, 'a', 2].filter(@number) == [1, 2])
 >```
 >
 >
@@ -258,8 +265,7 @@
 >
 >| # | name | type | default value | description |
 >| - | ---- | ---- | ------------- | ----------- |
->| 1 | `cb` | a `@macro` that returns `@bool` and takes any as an argument or `@pattern` | | |
->| 2 | `in_place` | `@bool` | `false` | |
+>| 1 | `cb` | `@macro`, `@pattern` or `@type_indicator` | | A callback takes 0 to 3 arguments, in order: `(value, index, array)`. It must return a boolean. |
 >
 
 ### flatten
